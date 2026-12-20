@@ -2,12 +2,11 @@
 <html lang="id"><head><meta charset="utf-8">
 <script>
 /* TPX-UPDATE loader. Jangan dihapus. Naikkan angka versi ini tiap rilis. */
-window.TPX_VER="2.6.7";
+window.TPX_VER="2.6.8";
 window.tpxCmp=function(a,b){a=String(a).split('.');b=String(b).split('.');for(var i=0;i<Math.max(a.length,b.length);i++){var x=parseInt(a[i],10)||0,y=parseInt(b[i],10)||0;if(x!==y)return x>y?1:-1}return 0};
 (function(){
   try{
-    var p=location.protocol;
-    if(p==='http:'||p==='https:')return;
+    if(location.hostname==='sakha-1.github.io')return;
     var s=window.localStorage,v=s.getItem('tpx_ver'),h=s.getItem('tpx_html'),b=s.getItem('tpx_boot');
     if(b&&b!==window.TPX_VER){s.removeItem('tpx_boot');s.removeItem('tpx_ver');s.removeItem('tpx_html');return}
     if(!v||!h)return;
@@ -5623,7 +5622,7 @@ body.vs #hmsg{left:8px!important;right:108px!important;width:auto!important;tran
   var CEK_MENIT=10;
   var CUR=window.TPX_VER,cmp=window.tpxCmp;
   if(!CUR||!cmp)return;
-  var hosted=/^https?:$/.test(location.protocol);
+  var hosted=(location.hostname==='sakha-1.github.io');
   var BASE=hosted?new URL('.',location.href).href:(UPDATE_BASE?UPDATE_BASE.replace(/\/*$/,'/'):'');
   var busy=false,shown='',last=0;
   function ss(k,v){try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch(e){}}
