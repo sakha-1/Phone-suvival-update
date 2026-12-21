@@ -2,7 +2,7 @@
 <html lang="id"><head><meta charset="utf-8">
 <script>
 /* TPX-UPDATE loader. Jangan dihapus. Naikkan angka versi ini tiap rilis. */
-window.TPX_VER="2.6.11";
+window.TPX_VER="2.6.12";
 window.tpxCmp=function(a,b){a=String(a).split('.');b=String(b).split('.');for(var i=0;i<Math.max(a.length,b.length);i++){var x=parseInt(a[i],10)||0,y=parseInt(b[i],10)||0;if(x!==y)return x>y?1:-1}return 0};
 (function(){
   try{
@@ -3013,7 +3013,7 @@ const norm=c=>{c=c||{};const o={ph:(c.ph>=0&&c.ph<=10)?(c.ph|0):9,fair:c.fair!==
 VS.cfg=norm({});VS.pdif=null;VS.sw=0;VS.sl=0;VS.rs=null;VS.sx=null;
 // ====== Skor ronde (Best of 3), bisa dinyalakan/dimatikan di pengaturan ruangan ======
 const SRB=3, srNeed=()=>Math.ceil(SRB/2);
-function srReset(){VS.sw=0;VS.sl=0;VS.rs=null;VS.sx=null}
+function srReset(){VS.sw=0;VS.sl=0;VS.rs=null;VS.sx=null;VS.wsk=null}
 const srOver=()=>!!VS.cfg.sc&&(!!VS.sx||VS.sw>=srNeed()||VS.sl>=srNeed());
 const srWin=()=>VS.sx?VS.sx==='w':VS.sw>VS.sl;
 const srRes=t=>/SERI/.test(t)?'d':/MENANG/.test(t)?'w':/KALAH/.test(t)?'l':null;
@@ -3023,12 +3023,12 @@ function srUpd(r){if(!VS.cfg.sc||!r)return;const p=VS.rs||null;if(p===r)return;
  if(r==='w')VS.sw++;else if(r==='l')VS.sl++;VS.rs=r}
 const srTag=()=>VS.cfg.sc&&(VS.sw+VS.sl)?' · 🏆 '+VS.sw+'–'+VS.sl:'';
 function srBox(r){const n=VS.bot?'Bot':(VS.opName||'Teman');
- let h='<div style="margin:8px 0 2px;font-size:30px;font-weight:900">'+VS.sw+' – '+VS.sl+'</div><small>Kamu vs '+n+' · Best of '+SRB+'</small><br>';
- if(srOver())h+='<b style="font-size:16px">'+(srWin()?'🏆 KAMU MENANG SERI!':'😵 KAMU KALAH SERI')+'</b><br>';
+ let h='<div class="vsc" style="margin:8px 0 2px;font-size:30px;font-weight:900">'+VS.sw+' – '+VS.sl+'</div><small>Kamu vs '+n+' · Best of '+SRB+'</small><br>';
+ if(srOver())h+='<b style="font-size:16px">'+(srWin()?'🏆 KAMU MENANG PERTANDINGAN!':'😵 KAMU KALAH PERTANDINGAN')+'</b><br>';
  else if(r==='d')h+='<small>Ronde seri: tidak ada poin, diulang.</small><br>';
  else h+='<small>Duluan '+srNeed()+' kemenangan.</small><br>';
  return h}
-function srShow(t){R.innerHTML='<b>'+t+'</b><br>'+srBox(null)+btn('again','Main lagi')+btn('exit','Keluar');R.style.display='block'}
+function srShow(t){R.innerHTML='<b>'+t+'</b><br>'+srBox(null)+btn('again','Main lagi')+btn('exit','Keluar');R.style.display='block';try{vwin(t)}catch(e){}}
 const phBack=()=>{if(VS.prev!==null){phIdx=VS.prev;PH=PHONES[phIdx];VS.prev=null;try{window.phRefresh&&window.phRefresh()}catch(e){}}};
 VS.bl=2;
 const BOTN=['Pemula','Biasa','Jago'];
@@ -3045,8 +3045,8 @@ function lobbyUI(conn,code){
  const meRole=(VS.host?'HOST':'TAMU')+' · KAMU', opRole=bot?'BOT':(VS.host?'TAMU':'HOST');
  const codeBox=bot?'<div class="lx-code"><div class="lx-ci"><span class="cl">MODE LATIHAN</span><b class="cm">🤖 Lawan Bot · tanpa internet</b></div></div>':
   '<div class="lx-code" data-v="share" role="button"><div class="lx-ci"><span class="cl">'+(VS.host?'KODE UNDANGAN':'KODE RUANGAN')+'</span><div class="lx-dg">'+(cd||'–').split('').map(d=>'<i>'+esc(d)+'</i>').join('')+'</div></div><div class="lx-cs"><span><span class="lx-dot'+(on?' ok':'')+'"></span>'+(on?'Tersambung':'Menunggu…')+'</span><button class="lx-cp" data-v="share">📤 Bagikan</button></div></div>';
- const score=c.sc&&(VS.sw+VS.sl)?'<div class="lx-score">🏆 Skor seri '+VS.sw+' – '+VS.sl+'</div>':'';
- const stage='<div class="lx-vs">'+lbPl(meRole,profName(),getPhoto(),meR,false,mp)+'<div class="lx-vsb">VS</div>'+(on?lbPl(opRole,opn,'',opR,false,opSub,bot?'🤖':''):lbPl('TAMU','','',false,true))+'</div>';
+ const score=c.sc&&(VS.sw+VS.sl)?'<div class="lx-score">🏆 Skor pertandingan '+VS.sw+' – '+VS.sl+'</div>':'';
+ const stage='<div class="lx-vs">'+lbPl(meRole,profName(),getPhoto(),meR,false,mp)+'<div class="lx-vsb">VS</div>'+(on?lbPl(opRole,opn,bot?'':(VS.opPh||''),opR,false,opSub,bot?'🤖':''):lbPl('TAMU','','',false,true))+'</div>';
  const I=(k,v,on)=>'<div class="lx-if"><span>'+k+'</span><b'+(on===undefined?'':on?' class="on"':' class="off"')+'>'+v+'</b></div>';
  const rc='<div class="lx-rc"><span class="mi">'+(envIc(c.env,44)||'🗺')+'</span><span class="rt"><b>Info ruangan</b><small>'+(VS.host?'Kamu host · ketuk ⚙️ untuk mengubah':'Diatur oleh host')+'</small></span></div><div class="lx-info">'+
   I('🗺 Peta',ENV_N[c.env])+I('🎚 Kesulitan',String(DIF_L[c.dif]))+I('📱 HP',c.fair?PHONES[c.ph].n:'Masing-masing')+(bot?I('🤖 Level bot',BOTN[(VS.bl||2)-1]):'')+
@@ -3084,6 +3084,7 @@ function setUI(){
  h+='</div>';
  if(bot)h+='<div class="lx-cd"><h4>🤖 LAWAN BOT</h4>'+seg([1,2,3].map(i=>sbn('bl:'+i,BOTN[i-1],VS.bl==i)))+'<div class="nt">Bot main sungguhan: atur beban dan kipas, kena rintangan, dan bisa mati sendiri.</div></div>';
  h+='<div class="lx-cd"><h4>🔊 SUARA &amp; GETAR</h4>'+row('Suara','Efek suara game',swd(sound,'snd'))+row('Getar','Getar saat kena rintangan',swd(vibOn,'vib'))+'</div>';
+ h+='<div class="lx-cd"><h4>🏆 SUARA KEMENANGAN</h4>'+['a','b'].map(w=>row(WS[w].n,wsName(w)?esc(wsName(w)):'Belum dipilih','<span style="display:flex;gap:6px"><button class="lx-bt" data-v="ws:'+w+':pick">Pilih</button>'+(wsName(w)?'<button class="lx-bt" data-v="ws:'+w+':test">▶</button><button class="lx-bt" data-v="ws:'+w+':del">✕</button>':'')+'</span>')).join('')+'<div class="nt">Pilih suara dari file HP-mu (maks 2 MB, diputar maks 12 detik). Hanya terdengar di HP-mu sendiri.</div></div>';
  return h+'</div><div class="lx-ft"><button class="lx-rb dn" data-v="setx">Selesai</button></div></div>'}
 
 // ====== Rintangan di layar lawan (versi mini, gambar SVG) ======
@@ -3239,7 +3240,7 @@ const loadPJ=async()=>{if(window.Peer)return;
  const U=['https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js','https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js','https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js'];
  for(const u of U){try{await new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;setTimeout(no,8000);document.head.append(s)});if(window.Peer)return}catch(e){}}
  throw new Error('Pustaka duel gagal dimuat. Buka file ini langsung di Chrome (bukan lewat pratinjau), matikan pemblokir iklan atau DNS pribadi, lalu coba lagi.')};
-function bind(c){VS.ch=c;c.on('open',()=>{srReset();step('lobby');send({k:'n',o:pown[10]?1:0,nm:profName()});if(VS.host)send({k:'c',c:VS.cfg,i:1})});c.on('close',lost);c.on('error',lost);c.on('data',msg)}
+function bind(c){VS.ch=c;c.on('open',()=>{srReset();step('lobby');send({k:'n',o:pown[10]?1:0,nm:profName(),ph:getPhoto()});if(VS.host)send({k:'c',c:VS.cfg,i:1})});c.on('close',lost);c.on('error',lost);c.on('data',msg)}
 const btn=(i,t)=>`<button data-v="${i}">${t}</button>`;
 function step(s,x){const q0=P.querySelector('.lx-body'),sy0=q0?q0.scrollTop:0;P.style.display='block';VS.s=s;if(s!='lobby'&&s!='host')VS.set=false;const E='<div id="ve" style="color:#ff8a8a;margin-top:8px"></div>';
  if(s=='menu')P.innerHTML='<h3>⚔️ Duel 1v1</h3>Main bareng teman di 2 HP, atau lawan bot tanpa internet. Yang mati duluan kalah.<br><br>'+btn('host','🏠 Buat ruangan')+btn('join','🔗 Gabung ruangan')+btn('bot','🤖 Lawan Bot')+btn('close','Tutup')+E;
@@ -3254,7 +3255,98 @@ const err=t=>{const e=document.getElementById('ve');if(e)e.textContent=t};
 async function doHost(n){try{await loadPJ();VS.host=true;const code=String(10000+Math.floor(Math.random()*90000));VS.code=code;step('host',code);const p=new Peer('a04duel'+code);VS.pc=p;p.on('connection',c=>{if(VS.ch)c.close();else bind(c)});p.on('error',e=>{if(e.type=='unavailable-id'&&(n||0)<5){p.destroy();doHost((n||0)+1)}else err((['network','server-error','socket-error','socket-closed'].includes(e.type)?'Tidak bisa terhubung ke server duel. Coba ganti jaringan (Wi-Fi/data).':'Gagal membuat ruangan ('+e.type+')'))})}catch(e){step('menu');err(e.message)}}
 async function doJoin(){const code=document.getElementById('vi').value.replace(/\D/g,'');if(code.length!=5)return err('Kode harus 5 angka');VS.code=code;err('Menyambung...');
  try{await loadPJ();VS.host=false;const p=new Peer();VS.pc=p;p.on('open',()=>bind(p.connect('a04duel'+code,{reliable:true})));p.on('error',e=>err(e.type=='peer-unavailable'?'Kode tidak ketemu. Cek lagi angkanya.':(['network','server-error','socket-error','socket-closed'].includes(e.type)?'Tidak bisa terhubung ke server duel. Coba ganti jaringan (Wi-Fi/data).':'Gagal menyambung ('+e.type+')')))}catch(e){err(e.message)}}
+// ====== Animasi juara: tampil saat menang pertandingan ======
+(function(){
+  const cs=document.createElement('style');
+  cs.textContent=`
+#vsr.vchamp,#vsr.vchamp[data-res]{--rc2:#ffd34d;background:radial-gradient(120% 80% at 50% 0,#3a2d08f2,#0b0e14f5 70%)!important;animation:vspop .3s cubic-bezier(.2,.9,.3,1.3),vgl 1.8s ease-in-out .3s infinite!important}
+@keyframes vgl{50%{box-shadow:0 0 0 100vmax #000b,0 0 70px #ffd34dcc,inset 0 0 30px #ffd34d33}}
+.vtro{position:relative;font-size:68px;line-height:1;margin:-4px 0 10px;animation:vtb 1.2s ease-in-out infinite;filter:drop-shadow(0 4px 14px #ffd34daa)}
+.vtro::before{content:"";position:absolute;left:50%;top:50%;width:190px;height:190px;margin:-95px 0 0 -95px;z-index:-1;border-radius:50%;background:repeating-conic-gradient(#ffd34d55 0 10deg,transparent 10deg 24deg);-webkit-mask:radial-gradient(circle,#000 12%,transparent 68%);mask:radial-gradient(circle,#000 12%,transparent 68%);animation:vrot 9s linear infinite}
+.vtro span{display:block;font-size:15px;font-weight:900;letter-spacing:6px;margin-top:4px;color:#ffd34d;text-shadow:0 0 12px #ffd34d99}
+@keyframes vtb{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-8px) scale(1.1) rotate(-4deg)}}
+@keyframes vrot{to{transform:rotate(360deg)}}
+#vsr.vchamp b{background:linear-gradient(90deg,#ffd34d,#fff7cf,#ffd34d);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:vsh 2.2s linear infinite}
+@keyframes vsh{to{background-position:-200% 0}}
+#vsr.vchamp .vsc{color:#ffd34d;text-shadow:0 0 18px #ffd34d99;animation:vscp .7s .25s cubic-bezier(.2,.9,.3,1.6) both}
+@keyframes vscp{from{transform:scale(.2);opacity:0}}
+#vcf{position:fixed;inset:0;z-index:100000;pointer-events:none;overflow:hidden}
+#vcf i{position:absolute;top:-4vh;border-radius:2px;opacity:.95;animation:vcf linear forwards}
+@keyframes vcf{to{transform:translate3d(var(--dx),112vh,0) rotate(var(--rt))}}
+#vsr.vround .vstar{font-size:42px;line-height:1;margin:-2px 0 6px;animation:vsp2 .6s cubic-bezier(.2,.9,.3,1.6) both}
+@keyframes vsp2{from{transform:scale(.2) rotate(-40deg);opacity:0}}
+#vsr.vround .vsc{color:#5fe39a;animation:vscp .6s .15s cubic-bezier(.2,.9,.3,1.6) both}
+@media (prefers-reduced-motion:reduce){.vtro,.vtro::before,#vsr.vchamp,#vsr.vchamp b{animation:none!important}#vcf{display:none}}`;
+  document.head.appendChild(cs);
+})();
+function vwinOff(){const o=document.getElementById('vcf');if(o)o.remove()}
+function vwin(t){
+  vwinOff();
+  const w=srRes(t||'')==='w',sc=!!VS.cfg.sc;
+  const champ=sc?(srOver()&&srWin()):w, round=sc&&!champ&&w;
+  R.classList.toggle('vchamp',champ);R.classList.toggle('vround',round);
+  if(!champ&&!round)return;
+  R.insertAdjacentHTML('afterbegin',champ?'<div class="vtro">🏆<span>JUARA!</span></div>':'<div class="vstar">⭐</div>');
+  const L=document.createElement('div');L.id='vcf';
+  const C=champ?['#ffd34d','#5fe39a','#5fd0ff','#ff6a9a','#c9a7ff','#ffffff','#ff9d3d']:['#5fe39a','#ffffff','#9df0c0'];
+  const N=champ?46:14;let h='';
+  for(let i=0;i<N;i++){
+    const w2=champ?6+Math.random()*7:5+Math.random()*4,d=champ?2.6+Math.random()*2.4:1.8+Math.random()*1.2,dl=Math.random()*(champ?1.4:.6),dx=(Math.random()*160-80)|0,rt=(360+Math.random()*720)|0;
+    h+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;width:'+w2.toFixed(1)+'px;height:'+(w2*(Math.random()>.5?1:2.2)).toFixed(1)+'px;background:'+C[i%C.length]+';--dx:'+dx+'px;--rt:'+rt+'deg;animation-duration:'+d.toFixed(2)+'s;animation-delay:'+dl.toFixed(2)+'s"></i>'
+  }
+  L.innerHTML=h;document.body.appendChild(L);
+  setTimeout(()=>{if(L.isConnected)L.remove()},champ?6500:3500);
+  try{if(vibOn)buzz(champ?[60,40,60,40,160]:[70])}catch(e){}
+}
+// ====== Suara kemenangan: dipilih dari file HP, disimpan di perangkat ======
+const WS={a:{k:'a04wsA',n:'Menang ronde (1-0 / 1-1)'},b:{k:'a04wsB',n:'Menang pertandingan (2-0 / 2-1)'}},WS_MAX=2*1024*1024;
+let wsSrc=null,wsAud=null,wsTm=0;
+const wsMsg=m=>{try{hmsg(m,2600)}catch(e){}};
+const wsDB=()=>new Promise((ok,no)=>{try{const q=indexedDB.open('a04ws',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}catch(e){no(e)}});
+async function wsPut(id,v){const d=await wsDB();return new Promise((ok,no)=>{const t=d.transaction('f','readwrite');t.objectStore('f').put(v,id);t.oncomplete=()=>ok();t.onerror=()=>no(t.error)})}
+async function wsGet(id){const d=await wsDB();return new Promise((ok,no)=>{const q=d.transaction('f').objectStore('f').get(id);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>no(q.error)})}
+async function wsDel(id){try{const d=await wsDB();return new Promise(ok=>{const t=d.transaction('f','readwrite');t.objectStore('f').delete(id);t.oncomplete=()=>ok();t.onerror=()=>ok()})}catch(e){}}
+const wsName=w=>{try{return localStorage.getItem(WS[w].k+'n')||''}catch(e){return ''}};
+function wsStop(){clearTimeout(wsTm);try{if(wsSrc)wsSrc.stop()}catch(e){}try{if(wsAud)wsAud.pause()}catch(e){}wsSrc=wsAud=null}
+async function wsPlay(w,force){
+  try{
+    if(!force&&!sound)return;
+    if(!wsName(w))return;
+    const d=await wsGet(WS[w].k);if(!d||!d.b)return;
+    wsStop();
+    const blob=new Blob([d.b],{type:d.t||'audio/mpeg'}),u=URL.createObjectURL(blob),a=new Audio(u);
+    try{
+      wsAud=a;await a.play();
+      wsTm=setTimeout(()=>{if(wsAud===a)wsStop();URL.revokeObjectURL(u)},12000);return
+    }catch(e){wsAud=null;URL.revokeObjectURL(u)}
+    if(ac&&ac.decodeAudioData){
+      if(ac.state=='suspended')await ac.resume();
+      const buf=await ac.decodeAudioData(d.b.slice(0)),sr=ac.createBufferSource();
+      sr.buffer=buf;sr.connect(ac.destination);sr.start();wsSrc=sr;
+      wsTm=setTimeout(()=>{if(wsSrc===sr)wsStop()},12000)
+    }
+  }catch(e){}
+}
+function wsPick(w){
+  const f=document.createElement('input');f.type='file';f.accept='audio/*';
+  f.onchange=async()=>{
+    const x=f.files&&f.files[0];if(!x)return;
+    if(x.size>WS_MAX){wsMsg('File kebesaran, maksimal 2 MB');return}
+    try{
+      await wsPut(WS[w].k,{b:await x.arrayBuffer(),t:x.type||''});
+      localStorage.setItem(WS[w].k+'n',String(x.name||'audio').replace(/[<>&"'`]/g,'').slice(0,30));
+      wsMsg('🏆 Suara tersimpan');rr();wsPlay(w,true)
+    }catch(e){wsMsg('Suara tidak bisa disimpan')}
+  };
+  f.click()
+}
+function wsWin(t){
+  if(srRes(t)!=='w')return;
+  if(VS.cfg.sc){const k=VS.sw+'-'+VS.sl;if(VS.wsk===k)return;VS.wsk=k;wsPlay(srOver()?'b':'a')}
+  else{if(VS.wsp)return;VS.wsp=true;wsPlay('b')}
+}
 P.onclick=e=>{const bt=e.target.closest&&e.target.closest('[data-v]');const v=bt&&bt.dataset.v;if(!v)return;
+ if(v.indexOf('ws:')==0){const q=v.split(':');if(!WS[q[1]])return;if(q[2]=='pick')wsPick(q[1]);else if(q[2]=='test')wsPlay(q[1],true);else if(q[2]=='del'){wsStop();wsDel(WS[q[1]].k).then(()=>{try{localStorage.removeItem(WS[q[1]].k+'n')}catch(_){}rr()})}return}
  if(v.indexOf('bl:')==0&&VS.bot){VS.bl=+v.slice(3)||2;rr();return}
  if(v=='snd'){$('snd').click();rr();return}
  if(v=='vib'){vibOn=!vibOn;try{localStorage.setItem('a04vib',vibOn?'1':'0')}catch(_){}if(vibOn)buzz(40);rr();return}
@@ -3281,10 +3373,10 @@ P.onclick=e=>{const bt=e.target.closest&&e.target.closest('[data-v]');const v=bt
   try{navigator.clipboard.writeText(cd).then(()=>err('Kode disalin ✅'),()=>err('Salin manual: '+cd))}catch(e){err('Kode: '+cd)}}
 };
 P.addEventListener('input',e=>{if(e.target.id=='lxn'){const n=e.target.value.replace(/[<>&"'`]/g,'').slice(0,14);try{localStorage.setItem('a04name',n)}catch(_){}}});
-P.addEventListener('change',e=>{if(e.target.id=='lxn')send({k:'n',o:pown[10]?1:0,nm:profName()})});
+P.addEventListener('change',e=>{if(e.target.id=='lxn')send({k:'n',o:pown[10]?1:0,nm:profName(),ph:getPhoto()})});
 function chk(){if(VS.me&&VS.op&&VS.host){send({k:'g',c:VS.cfg});go()}}
 function go(){VS.me=VS.op=false;step('cd');let n=3;const i=setInterval(()=>{n--;if(n>0)document.getElementById('vn').textContent=n;else{clearInterval(i);begin()}},1000)}
-function begin(){P.style.display='none';R.style.display='none';VS.on=true;VS.out=false;VS.done=false;VS.rec=null;VS.rs=null;VS.n=0;VS.pp=-1;document.body.classList.add('vs');
+function begin(){P.style.display='none';R.style.display='none';VS.on=true;VS.out=false;VS.done=false;VS.rec=null;VS.rs=null;VS.wsp=false;VS.n=0;VS.pp=-1;document.body.classList.add('vs');
  if(VS.bot)botTick();
  const c=VS.cfg;
  if(c.fair){if(VS.prev===null)VS.prev=phIdx;phIdx=(c.ph==10&&!pown[10])?9:c.ph;PH=PHONES[phIdx]}
@@ -3312,8 +3404,9 @@ function recDuel(t) {
 function fin(t){try{recDuel(t)}catch(e){}
  let b='<b>'+t+'</b><br>',a='Ronde lagi',x=btn('exit','Keluar');
  try{if(VS.cfg.sc){const r=srRes(t);srUpd(r);b+=srBox(r);a=srOver()?'Main lagi':'Ronde berikutnya';if(!srOver())x=btn('sg','🏳 Menyerah')}}catch(e){}
- R.innerHTML=b+btn('again',a)+x;R.style.display='block'}
-R.onclick=e=>{const bt=e.target.closest&&e.target.closest('[data-v]');const v=bt&&bt.dataset.v;if(v=='exit')leave();
+ try{wsWin(t)}catch(e){}
+ R.innerHTML=b+btn('again',a)+x;R.style.display='block';try{vwin(t)}catch(e){}}
+R.onclick=e=>{const bt=e.target.closest&&e.target.closest('[data-v]');const v=bt&&bt.dataset.v;if(v=='exit'||v=='again'){try{vwinOff()}catch(_){}R.classList.remove('vchamp','vround')}if(v=='exit')leave();
  if(v=='sg'&&VS.cfg.sc&&!srOver()){
   if(!VS.sgc||Date.now()>VS.sgc){VS.sgc=Date.now()+4000;bt.textContent='⚠️ Yakin? Ketuk lagi';setTimeout(()=>{if(bt.isConnected&&bt.textContent.indexOf('Yakin')>=0)bt.textContent='🏳 Menyerah'},4000);return}
   VS.sgc=0;
@@ -3322,11 +3415,11 @@ R.onclick=e=>{const bt=e.target.closest&&e.target.closest('[data-v]');const v=bt
  if(v=='again'){if(srOver())srReset();VS.me=true;send({k:'r'});step('lobby');chk()}};
 function msg(m){
  if(m.k=='sg'&&VS.cfg.sc&&!srOver()){
-  VS.sx='w';VS.done=true;VS.me=VS.op=false;if(!VS.on)P.style.display='none';
+  VS.sx='w';wsPlay('b');VS.done=true;VS.me=VS.op=false;if(!VS.on)P.style.display='none';
   srShow('Teman menyerah 🏳 · kamu MENANG');return}
  if(m.k=='r'){VS.op=true;chk();if(VS.s=='lobby')step('lobby')}
  if(m.k=='u'){VS.op=false;if(VS.s=='lobby')step('lobby')}
- if(m.k=='n'){VS.opName=String(m.nm||'').replace(/[<>&"'`]/g,'').trim().slice(0,14);VS.opN=!!m.o;if(VS.host&&VS.cfg.ph==10&&!(pown[10]&&VS.opN)){VS.cfg.ph=9;send({k:'c',c:VS.cfg,i:1})}if(VS.s=='lobby')step('lobby')}
+ if(m.k=='n'){VS.opName=String(m.nm||'').replace(/[<>&"'`]/g,'').trim().slice(0,14);VS.opN=!!m.o;VS.opPh=(typeof m.ph=='string'&&m.ph.length<20000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(m.ph))?m.ph:'';if(VS.host&&VS.cfg.ph==10&&!(pown[10]&&VS.opN)){VS.cfg.ph=9;send({k:'c',c:VS.cfg,i:1})}if(VS.s=='lobby')step('lobby')}
  if(m.k=='c'){const so=VS.cfg.sc;VS.cfg=norm(m.c);if(so!==VS.cfg.sc)srReset();if(!m.i)VS.me=VS.op=false;if(VS.s=='lobby')step('lobby')}
  if(m.k=='g'){if(m.c)VS.cfg=norm(m.c);go()}
  if(m.k=='s'&&VS.on){const $v=i=>document.getElementById(i),pi=(Number.isInteger(m.p)&&m.p>=0&&m.p<=10)?m.p:9;
