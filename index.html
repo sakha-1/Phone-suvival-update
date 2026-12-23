@@ -2,7 +2,7 @@
 <html lang="id"><head><meta charset="utf-8">
 <script>
 /* TPX-UPDATE loader. Jangan dihapus. Naikkan angka versi ini tiap rilis. */
-window.TPX_VER="2.6.20";
+window.TPX_VER="2.6.21";
 window.tpxCmp=function(a,b){a=String(a).split('.');b=String(b).split('.');for(var i=0;i<Math.max(a.length,b.length);i++){var x=parseInt(a[i],10)||0,y=parseInt(b[i],10)||0;if(x!==y)return x>y?1:-1}return 0};
 (function(){
   try{
@@ -3987,7 +3987,7 @@ function lookMarkup(i) {
   panel.id='php';
   panel.setAttribute('role', 'dialog');
   panel.setAttribute('aria-label', 'Pilih HP');
-  panel.innerHTML='<div class="ph-h"><b> Pilih HP</b><span><span class="ph-co"> <i id="phco">0</i></span><button class="ph-x" aria-label="Tutup"></button></span></div><div class="ph-s">Koleksi 10 smartphone + 1 HP rahasia. Bar menunjukkan parameter balancing game, bukan benchmark resmi. Koin: 1 tiap detik bertahan di mode Survival, +25 tiap pencapaian baru.</div><div class="ph-g"></div>';
+  panel.innerHTML='<div class="ph-h"><b> Pilih HP</b><span><span class="ph-co"> <i id="phco">0</i></span><button class="ph-x" aria-label="Tutup"></button></span></div><div class="ph-s">Koleksi 20 smartphone + 1 HP rahasia. Bar menunjukkan parameter balancing game, bukan benchmark resmi. Koin: 1 tiap detik bertahan di mode Survival, +25 tiap pencapaian baru.</div><div class="ph-g"></div>';
   document.body.appendChild(panel);
   const grid=panel.querySelector('.ph-g');
   let pend=-1, pT=0;
@@ -5351,6 +5351,8 @@ const ACH=[
   ['hp3','jelajah','phone','Kolektor','Punya 3 HP',3,25,s=>s.hp],
   ['hp6','jelajah','bag','Juragan HP','Punya 6 HP',6,75,s=>s.hp],
   ['hp10','jelajah','gem','Toko berjalan','Punya 10 HP',10,200,s=>s.hp],
+  ['hp15','jelajah','bag','Gudang HP','Punya 15 HP',15,350,s=>s.hp],
+  ['hp20','jelajah','gem','Sultan HP','Punya semua 20 HP',20,600,s=>s.hp],
   ['coin500','jelajah','coin','Nabung','Simpan 500 koin',500,25,s=>s.maxCoin],
   ['coin2000','jelajah','coin','Sultan','Simpan 2000 koin',2000,75,s=>s.maxCoin],
   ['play30','jelajah','pad','Betah','Main 30 menit',30,25,s=>(s.sec||0)/60],
@@ -5578,15 +5580,25 @@ bb.onclick=() => {
 
 // --- halaman pencapaian
 const AK={semua:'Semua', suhu:'Panas & beku', survival:'Survival', duel:'Duel', jelajah:'Koleksi'};
-const TIER={25:['#e09a62','Perunggu'], 75:['#c9d6ea','Perak'], 200:['#ffd34d','Emas']};
+const TIER={25:['#e09a62','Perunggu'], 75:['#c9d6ea','Perak'], 200:['#ffd34d','Emas'], 350:['#7fe9ff','Berlian'], 600:['#c58bff','Sultan']};
 const az=document.createElement('div');
 az.id='az'; az.setAttribute('role','dialog'); az.setAttribute('aria-label','Pencapaian');
 document.body.appendChild(az);
 let azCat='semua';
+const azBuka=new Set();
 function azRender() {
   const got=achCount(), pct=Math.round(got/ACH.length*100);
   const prog=a => AS.got[a.id]?1:achVal(a)/a.goal;
-  const list=ACH.filter(a => azCat=='semua'||a.cat==azCat)
+  // satu kartu per jenis: tampilkan level berikutnya (atau level terakhir kalau sudah tamat)
+  const grup={};
+  ACH.filter(a => azCat=='semua'||a.cat==azCat).forEach(a => {const k=a.id.replace(/\d+$/, ''); (grup[k]=grup[k]||[]).push(a)});
+  const lv={}, semuaLv={};
+  const list=Object.values(grup).map(g => {
+    const n=g.filter(a => AS.got[a.id]).length, a=g.find(x => !AS.got[x.id])||g[g.length-1];
+    lv[a.id]=g.length>1?' · Level '+n+'/'+g.length:'';
+    if (g.length>1) semuaLv[a.id]=g;
+    return a
+  })
     .sort((a, b) => (!!AS.got[a.id]-!!AS.got[b.id])||(prog(b)-prog(a)));
   const fmt=a => {
     const v=AS.got[a.id]?a.goal:achVal(a);
@@ -5600,16 +5612,38 @@ function azRender() {
     '<div class="az-tabs">'+Object.keys(AK).map(k => '<button data-c="'+k+'"'+(k==azCat?' class="on"':'')+'>'+AK[k]+'</button>').join('')+'</div></div>'+
     '<div class="az-list">'+list.map(a => {
       const on=!!AS.got[a.id], t=TIER[a.coin];
-      return '<div class="az-it'+(on?' on':'')+'" style="--t:'+t[0]+'"><div class="az-ic">'+svgi(a.ic)+'</div><div class="az-tx"><b>'+a.t+'</b><small>'+a.d+'</small>'+
-        '<div class="az-pg"><i style="width:'+Math.round(prog(a)*100)+'%"></i></div><div class="az-ft"><span>'+t[1]+'</span><span>'+fmt(a)+'</span></div></div>'+
-        '<div class="az-rw">'+(on?'<b></b>':'+'+a.coin+'<small>koin</small>')+'</div></div>'
+      return '<div class="az-it'+(on?' on':'')+'" style="--t:'+t[0]+';flex-wrap:wrap"><div class="az-ic">'+svgi(a.ic)+'</div><div class="az-tx"><b>'+a.t+'</b><small>'+a.d+'</small>'+
+        '<div class="az-pg"><i style="width:'+Math.round(prog(a)*100)+'%"></i></div><div class="az-ft"><span>'+t[1]+lv[a.id]+'</span><span>'+fmt(a)+'</span></div></div>'+
+        '<div class="az-rw">'+(on?'<b></b>':'+'+a.coin+'<small>koin</small>')+'</div>'+azLevel(a.id, semuaLv[a.id], fmt)+'</div>'
     }).join('')+'</div>'
+}
+// daftar semua level: yang belum selesai dari termudah ke tersulit, yang sudah selesai di paling bawah
+// ikon panah buatan sendiri dalam kotak membulat hitam
+function azPanah(buka) {
+  return '<span style="display:inline-flex;align-items:center;justify-content:center;width:38px;height:30px;border-radius:10px;background:#000;vertical-align:middle"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" style="display:block;margin:0;width:18px;height:18px;border:0;border-radius:0;background:none;transform:rotate('+(buka?180:0)+'deg)"><path d="M3 4.5L9 9.5L15 4.5" fill="none" stroke="#ffd34d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 12L9 14.5L12 12" fill="none" stroke="#ffd34d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/></svg></span>';
+}
+function azLevel(id, g, fmt) {
+  if (!g) return '';
+  const k=id.replace(/\d+$/, ''), buka=azBuka.has(k);
+  let h='<button class="az-v" data-v="'+k+'" aria-expanded="'+buka+'" style="flex:0 0 100%;width:100%;margin:0;padding:6px 0 0;border:0;border-top:1px solid #ffffff1f;border-radius:0;background:none;color:inherit;font-size:15px;transform:none">'+azPanah(buka)+'</button><div class="az-lv" style="flex:0 0 100%"'+(buka?'':' hidden')+'>';
+  [...g].sort((a, b) => (!!AS.got[a.id]-!!AS.got[b.id])||(a.goal-b.goal)).forEach(a => {
+    const on=!!AS.got[a.id], t=TIER[a.coin];
+    h+='<div style="display:flex;justify-content:space-between;gap:8px;margin-top:6px;padding:8px 10px;border-left:3px solid '+t[0]+';background:#ffffff0a;border-radius:8px;'+(on?'opacity:.6':'')+'"><div><b>'+a.t+'</b><br><small>'+a.d+' · '+t[1]+'</small></div><small style="text-align:right;white-space:nowrap">'+(on?'✓ Selesai':fmt(a)+'<br>+'+a.coin+' koin')+'</small></div>';
+  });
+  return h+'</div>';
 }
 function azOpen() {checkAch(); azCat='semua'; azRender(); az.classList.add('on'); az.scrollTop=0}
 az.addEventListener('pointerdown', e => e.stopPropagation());
 az.addEventListener('click', e => {
   e.stopPropagation();
   if (e.target.closest('.az-x'))return az.classList.remove('on');
+  const v=e.target.closest('[data-v]');
+  if (v) {
+    const k=v.dataset.v, buka=!azBuka.has(k);
+    buka?azBuka.add(k):azBuka.delete(k);
+    v.nextElementSibling.hidden=!buka; v.innerHTML=azPanah(buka); v.setAttribute('aria-expanded', buka);
+    return
+  }
   const b=e.target.closest('[data-c]');
   if (b) {azCat=b.dataset.c; azRender()}
 });
