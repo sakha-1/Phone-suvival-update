@@ -2,7 +2,7 @@
 <html lang="id"><head><meta charset="utf-8">
 <script>
 /* TPX-UPDATE loader. Jangan dihapus. Naikkan angka versi ini tiap rilis. */
-window.TPX_VER="2.6.29";
+window.TPX_VER="2.6.30";
 window.tpxCmp=function(a,b){a=String(a).split('.');b=String(b).split('.');for(var i=0;i<Math.max(a.length,b.length);i++){var x=parseInt(a[i],10)||0,y=parseInt(b[i],10)||0;if(x!==y)return x>y?1:-1}return 0};
 (function(){
   try{
@@ -3766,7 +3766,7 @@ const vb=document.createElement('button');vb.id='vsb';vb.textContent='';vb.se
 Object.defineProperty(window,'duelHold',{configurable:true,get:()=>P.style.display==='block'||R.style.display==='block'});
 }
 function setPause(p) {
-  if (p===paused||(!p&&shOpen))return;
+  if (p===paused||(!p&&shOpen)||(p&&vsC))return;
   paused=p;
   if (!p&&gatePend) {
     gatePend=false;
@@ -4891,7 +4891,7 @@ $('go').onclick=() => {
 };
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
-    if (EVON()&&!dead&&!cold&&!flat)setPause(true);
+    if (!vsC&&EVON()&&!dead&&!cold&&!flat)setPause(true);
     else if (ac)ac.suspend()
   } else if (ac&&sound&&!paused)ac.resume()
   if (document.hidden) try {wsStop()} catch (e) {}
@@ -6250,7 +6250,7 @@ body.vs #hmsg{left:8px!important;right:108px!important;width:auto!important;tran
   document.head.appendChild(st);
   var st2=document.createElement('style');st2.textContent=`
 .lx-dummy{}
-#vsp .lx{position:fixed;inset:0;z-index:1;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));color:#fff;font-size:14px;background:radial-gradient(120% 55% at 50% -8%,#24407a 0%,#0c1424 58%,#070a12 100%);overflow:hidden}
+#vsp .lx{position:fixed;inset:0;z-index:1;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 16px calc(48px + env(safe-area-inset-bottom,0px));color:#fff;font-size:14px;background:radial-gradient(120% 55% at 50% -8%,#24407a 0%,#0c1424 58%,#070a12 100%);overflow:hidden}
 #vsp .lx::before{content:"";position:absolute;width:340px;height:340px;left:-130px;bottom:-110px;border-radius:50%;background:radial-gradient(circle,#2a6cf044,#0000 70%);pointer-events:none;animation:lxg 7s ease-in-out infinite alternate}
 #vsp .lx::after{content:"";position:absolute;width:300px;height:300px;right:-120px;top:25%;border-radius:50%;background:radial-gradient(circle,#ff8a1f30,#0000 70%);pointer-events:none;animation:lxg 9s ease-in-out infinite alternate-reverse}
 @keyframes lxg{to{transform:translate(40px,-30px)}}
